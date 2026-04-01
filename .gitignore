@@ -1,0 +1,38 @@
+# Node/Vue
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+dist/
+build/
+
+# Java/Spring
+backend/target/
+target/
+*.class
+*.jar
+
+# Logs and temp
+*.log
+logs/
+*.tmp
+*.swp
+
+# Env
+.env
+.env.*
+
+# IDE/OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Python leftovers
+__pycache__/
+*.pyc
+
+# Coverage
+coverage/
+frontend/coverage/
+backend/.surefire-*

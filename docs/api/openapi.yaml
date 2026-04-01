@@ -1,0 +1,426 @@
+openapi: 3.0.3
+info:
+  title: SGZ OCR & AI Teaming API
+  version: 1.0.0
+  description: RESTful contracts for user, OCR recognition, roster management, recommendation, and history.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: Auth
+  - name: Upload
+  - name: Recognition
+  - name: Roster
+  - name: Recommendation
+  - name: History
+  - name: Script
+  - name: Admin
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register user
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /uploads/images:
+    post:
+      tags: [Upload]
+      summary: Upload hero or tactic screenshots (single or batch)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [category, files]
+              properties:
+                category:
+                  type: string
+                  enum: [HERO, TACTIC]
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '201':
+          description: Uploaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadResponse'
+  /recognition/tasks:
+    post:
+      tags: [Recognition]
+      summary: Start OCR recognition task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecognitionStartRequest'
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecognitionTaskResponse'
+  /recognition/tasks/{taskId}:
+    get:
+      tags: [Recognition]
+      summary: Get OCR recognition task detail
+      parameters:
+        - in: path
+          name: taskId
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecognitionTaskResponse'
+  /roster/heroes:
+    get:
+      tags: [Roster]
+      summary: List current user's heroes
+      parameters:
+        - in: query
+          name: keyword
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeroListResponse'
+    put:
+      tags: [Roster]
+      summary: Upsert hero records
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HeroUpsertRequest'
+      responses:
+        '200':
+          description: Updated
+  /roster/tactics:
+    get:
+      tags: [Roster]
+      summary: List current user's tactics
+      parameters:
+        - in: query
+          name: keyword
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TacticListResponse'
+    put:
+      tags: [Roster]
+      summary: Upsert tactic records
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TacticUpsertRequest'
+      responses:
+        '200':
+          description: Updated
+  /scripts:
+    get:
+      tags: [Script]
+      summary: List available game scripts for recommendation selector
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScriptListResponse'
+  /recommendations:
+    post:
+      tags: [Recommendation]
+      summary: Create recommendation request (non-stream metadata)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecommendationRequest'
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecommendationCreateResponse'
+  /recommendations/{id}/stream:
+    get:
+      tags: [Recommendation]
+      summary: Stream recommendation output (SSE)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: text/event-stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+  /history/recommendations:
+    get:
+      tags: [History]
+      summary: Search recommendation history
+      parameters:
+        - in: query
+          name: keyword
+          schema: { type: string }
+        - in: query
+          name: scriptCode
+          schema: { type: string }
+        - in: query
+          name: scenarioType
+          schema:
+            type: string
+            enum: [OPENING, PVP]
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: size
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecommendationHistoryResponse'
+  /admin/scripts:
+    post:
+      tags: [Admin]
+      summary: Create new game script entry (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScriptCreateRequest'
+      responses:
+        '201':
+          description: Created
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string, minLength: 3, maxLength: 64 }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8, maxLength: 64 }
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string }
+        password: { type: string }
+    AuthResponse:
+      type: object
+      properties:
+        accessToken: { type: string }
+        tokenType: { type: string, example: Bearer }
+        expiresIn: { type: integer }
+    UploadResponse:
+      type: object
+      properties:
+        uploadBatchId: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              screenshotId: { type: integer, format: int64 }
+              category: { type: string, enum: [HERO, TACTIC] }
+              url: { type: string }
+    RecognitionStartRequest:
+      type: object
+      required: [category, screenshotIds]
+      properties:
+        category:
+          type: string
+          enum: [HERO, TACTIC]
+        screenshotIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+    RecognitionTaskResponse:
+      type: object
+      properties:
+        taskId: { type: integer, format: int64 }
+        status: { type: string }
+        successCount: { type: integer }
+        failedCount: { type: integer }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              screenshotId: { type: integer, format: int64 }
+              status: { type: string }
+              confidenceScore: { type: number, format: double }
+              failureReason: { type: string }
+              normalizedPayload: { type: object }
+    HeroListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer, format: int64 }
+              heroName: { type: string }
+              redStarLevel: { type: integer }
+              faction: { type: string }
+              confidenceScore: { type: number }
+    HeroUpsertRequest:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [heroName]
+            properties:
+              heroName: { type: string }
+              redStarLevel: { type: integer, minimum: 0, maximum: 5 }
+              faction: { type: string }
+    TacticListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer, format: int64 }
+              tacticName: { type: string }
+              tacticType: { type: string }
+              confidenceScore: { type: number }
+    TacticUpsertRequest:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [tacticName]
+            properties:
+              tacticName: { type: string }
+              tacticType: { type: string }
+    ScriptListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              scriptCode: { type: string }
+              scriptName: { type: string }
+              status: { type: string }
+    RecommendationRequest:
+      type: object
+      required: [scriptCode, scenarioType]
+      properties:
+        scriptCode: { type: string }
+        scenarioType:
+          type: string
+          enum: [OPENING, PVP]
+        enemyHints:
+          type: object
+          additionalProperties: true
+    RecommendationCreateResponse:
+      type: object
+      properties:
+        recommendationId: { type: integer, format: int64 }
+        streamPath: { type: string, example: /api/v1/recommendations/1001/stream }
+    RecommendationHistoryResponse:
+      type: object
+      properties:
+        page: { type: integer }
+        size: { type: integer }
+        total: { type: integer }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              recommendationId: { type: integer, format: int64 }
+              scriptCode: { type: string }
+              scenarioType: { type: string }
+              createdAt: { type: string, format: date-time }
+              summaryText: { type: string }
+    ScriptCreateRequest:
+      type: object
+      required: [scriptCode, scriptName]
+      properties:
+        scriptCode: { type: string }
+        scriptName: { type: string }
+        strengthNotes: { type: string }

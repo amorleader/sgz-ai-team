@@ -68,6 +68,9 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] T007 Create base models/entities that all stories depend on
 - [ ] T008 Configure error handling and logging infrastructure
 - [ ] T009 Setup environment configuration management
+- [ ] T010 Establish API parameter validation framework and shared error model
+- [ ] T011 [P] Establish API rate limiting strategy and middleware
+- [ ] T012 [P] Define streaming response transport conventions for AI endpoints
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -85,6 +88,7 @@ Examples of foundational tasks (adjust based on your project):
 
 - [ ] T010 [P] [US1] Contract test for [endpoint] in tests/contract/test_[name].py
 - [ ] T011 [P] [US1] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T012 [P] [US1] Validation and rate limit behavior test in tests/integration/test_[name].py
 
 ### Implementation for User Story 1
 
@@ -94,6 +98,8 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] T015 [US1] Implement [endpoint/feature] in src/[location]/[file].py
 - [ ] T016 [US1] Add validation and error handling
 - [ ] T017 [US1] Add logging for user story 1 operations
+- [ ] T018 [US1] Implement OCR extraction mapping to hero/tactic rosters
+- [ ] T019 [US1] Add p95 latency measurement for synchronous endpoints
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 
@@ -116,6 +122,7 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] T021 [US2] Implement [Service] in src/services/[service].py
 - [ ] T022 [US2] Implement [endpoint/feature] in src/[location]/[file].py
 - [ ] T023 [US2] Integrate with User Story 1 components (if needed)
+- [ ] T024 [US2] Implement AI streaming output endpoint and client handling
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
 
@@ -137,6 +144,7 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] T026 [P] [US3] Create [Entity] model in src/models/[entity].py
 - [ ] T027 [US3] Implement [Service] in src/services/[service].py
 - [ ] T028 [US3] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T029 [US3] Implement recommendation history query and retention policy
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -156,6 +164,8 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
 - [ ] TXXX Security hardening
 - [ ] TXXX Run quickstart.md validation
+- [ ] TXXX Verify Docker image build and runtime configuration for frontend/backend
+- [ ] TXXX Execute performance regression check for p95 < 2s target
 
 ---
 

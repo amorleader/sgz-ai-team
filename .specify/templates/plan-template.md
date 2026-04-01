@@ -31,7 +31,18 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- Stack compliance MUST be explicit: backend Spring Boot 3.x + Java 17,
+  frontend Vue 3 + TypeScript + Element Plus, storage PostgreSQL.
+- Architecture compliance MUST be explicit: frontend-backend separation,
+  RESTful APIs, and Dockerized deployment path.
+- Scope compliance MUST include all core capabilities: screenshot upload, OCR,
+  hero/tactic roster extraction and management, AI team recommendation, and
+  recommendation history management.
+- Performance compliance MUST define how p95 < 2s is measured and validated.
+- AI delivery compliance MUST define streaming response protocol and failure
+  handling.
+- Security compliance MUST define rate limiting and parameter validation at
+  API boundaries.
 
 ## Project Structure
 

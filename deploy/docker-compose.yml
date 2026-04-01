@@ -1,0 +1,54 @@
+version: '3.9'
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sgz_match}
+      POSTGRES_USER: ${POSTGRES_USER:-sgz}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sgz_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/docker/backend.Dockerfile
+    environment:
+      DB_HOST: postgres
+      REDIS_HOST: redis
+      POSTGRES_DB: ${POSTGRES_DB:-sgz_match}
+      POSTGRES_USER: ${POSTGRES_USER:-sgz}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sgz_password}
+      POSTGRES_PORT: 5432
+      JWT_SECRET: ${JWT_SECRET:-replace_with_strong_secret_change_me_1234567890}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://yinli.one/v1/chat/completions}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-sk-z0MT46tHbtm4JI7JrtNdCX6z5lgpezOfUQcYPiSpsetmpQiz}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+      OPENAI_TIMEOUT_MS: ${OPENAI_TIMEOUT_MS:-30000}
+      BAIDU_OCR_API_KEY: ${BAIDU_OCR_API_KEY:-}
+      BAIDU_OCR_SECRET_KEY: ${BAIDU_OCR_SECRET_KEY:-}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-60}
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: deploy/docker/frontend.Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  pgdata:

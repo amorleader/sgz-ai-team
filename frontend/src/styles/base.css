@@ -1,0 +1,28 @@
+:root {
+  --bg: #f8f6ef;
+  --card: #ffffff;
+  --primary: #9a3d2f;
+  --accent: #2e6f5e;
+  --text: #1f1f1f;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Noto Sans SC", "Microsoft Yahei", sans-serif;
+  background: radial-gradient(circle at 20% 10%, #fff7e6, #f1f0ea 60%);
+  color: var(--text);
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
