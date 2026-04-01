@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $ServerIp = '159.75.114.169'
 $ServerUser = 'ubuntu'
 $ServerPass = 'Wen19941227'
-$ProjectRoot = 'E:\code\ai_code\auto-match'
+$ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $RemoteAppDir = '/opt/sgz-auto-match'
 
 function Invoke-Plink {

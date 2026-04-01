@@ -11,6 +11,15 @@ import org.springframework.transaction.annotation.Transactional;
 public interface HeroRecordRepository extends JpaRepository<HeroRecord, Long> {
     List<HeroRecord> findByUserId(Long userId);
 
+  long deleteByIdAndUserId(Long id, Long userId);
+
+  long deleteByUserIdAndIdIn(Long userId, List<Long> ids);
+
+  @Modifying
+  @Transactional
+  @Query("DELETE FROM HeroRecord h WHERE h.userId = :userId")
+  int deleteAllByUserId(@Param("userId") Long userId);
+
     @Modifying
     @Transactional
     @Query(value = """

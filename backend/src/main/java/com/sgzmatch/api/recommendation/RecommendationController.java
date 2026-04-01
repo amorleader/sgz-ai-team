@@ -35,11 +35,15 @@ public class RecommendationController {
         GameScript script = gameScriptRepository.findByScriptCode(request.scriptCode())
             .orElseThrow(() -> new IllegalArgumentException("script not found"));
         TeamRecommendation recommendation = recommendationPersistenceService.create(userId, script.getId(), request.scenarioType());
+        boolean preferHighRedStars = Boolean.TRUE.equals(request.preferHighRedStars());
         return ApiResponse.ok(Map.of(
             "recommendationId", recommendation.getId(),
-            "streamPath", "/api/v1/recommendations/" + recommendation.getId() + "/stream"
+            "streamPath", "/api/v1/recommendations/" + recommendation.getId() + "/stream?preferHighRedStars=" + preferHighRedStars
         ));
     }
 
-    public record RecommendationRequest(@NotBlank String scriptCode, @NotBlank String scenarioType, Map<String, Object> enemyHints) { }
+    public record RecommendationRequest(@NotBlank String scriptCode,
+                                        @NotBlank String scenarioType,
+                                        Map<String, Object> enemyHints,
+                                        Boolean preferHighRedStars) { }
 }

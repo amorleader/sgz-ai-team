@@ -54,6 +54,28 @@ public class TacticRosterController {
         return ApiResponse.ok(Map.of("updated", items.size()));
     }
 
+    @DeleteMapping("/{id}")
+    public ApiResponse<Map<String, Object>> deleteOne(@PathVariable Long id) {
+        Long userId = userAccountService.getCurrentUserId(CurrentUser.username());
+        long deleted = tacticRecordRepository.deleteByIdAndUserId(id, userId);
+        return ApiResponse.ok(Map.of("deleted", deleted));
+    }
+
+    @PostMapping("/batch-delete")
+    public ApiResponse<Map<String, Object>> batchDelete(@RequestBody Map<String, List<Long>> request) {
+        Long userId = userAccountService.getCurrentUserId(CurrentUser.username());
+        List<Long> ids = request.getOrDefault("ids", List.of()).stream().filter(x -> x != null && x > 0).toList();
+        long deleted = ids.isEmpty() ? 0 : tacticRecordRepository.deleteByUserIdAndIdIn(userId, ids);
+        return ApiResponse.ok(Map.of("deleted", deleted));
+    }
+
+    @DeleteMapping
+    public ApiResponse<Map<String, Object>> clearAll() {
+        Long userId = userAccountService.getCurrentUserId(CurrentUser.username());
+        int deleted = tacticRecordRepository.deleteAllByUserId(userId);
+        return ApiResponse.ok(Map.of("deleted", deleted));
+    }
+
     private String normalizeTacticType(String value) {
         String text = value == null ? "" : value.trim();
         if (text.contains("指挥")) {

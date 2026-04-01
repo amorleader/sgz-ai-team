@@ -11,6 +11,15 @@ import org.springframework.transaction.annotation.Transactional;
 public interface TacticRecordRepository extends JpaRepository<TacticRecord, Long> {
     List<TacticRecord> findByUserId(Long userId);
 
+  long deleteByIdAndUserId(Long id, Long userId);
+
+  long deleteByUserIdAndIdIn(Long userId, List<Long> ids);
+
+  @Modifying
+  @Transactional
+  @Query("DELETE FROM TacticRecord t WHERE t.userId = :userId")
+  int deleteAllByUserId(@Param("userId") Long userId);
+
     @Modifying
     @Transactional
     @Query(value = """

@@ -16,6 +16,9 @@
             </el-select>
           </el-form-item>
           <el-form-item>
+            <el-checkbox v-model="preferHighRedStars">优先使用高红度武将</el-checkbox>
+          </el-form-item>
+          <el-form-item>
             <el-button type="primary" @click="generate">开始配队</el-button>
           </el-form-item>
         </el-form>
@@ -36,6 +39,7 @@ const scripts = ref<any[]>([]);
 const scriptCode = ref('S1');
 const scenarioType = ref<'OPENING' | 'PVP'>('OPENING');
 const streamText = ref('');
+const preferHighRedStars = ref(false);
 
 onMounted(async () => {
   scripts.value = (await api.listScripts()).data.data.items;
@@ -44,7 +48,11 @@ onMounted(async () => {
 
 const generate = async () => {
   streamText.value = '';
-  const resp = await api.createRecommendation({ scriptCode: scriptCode.value, scenarioType: scenarioType.value });
+  const resp = await api.createRecommendation({
+    scriptCode: scriptCode.value,
+    scenarioType: scenarioType.value,
+    preferHighRedStars: preferHighRedStars.value,
+  });
   const streamPath = resp.data.data.streamPath;
   const source = openRecommendationStream(streamPath, (event, data) => {
     if (event === 'chunk' || event === 'meta') streamText.value += data;

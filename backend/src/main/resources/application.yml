@@ -19,8 +19,8 @@ spring:
     enabled: true
   servlet:
     multipart:
-      max-file-size: ${UPLOAD_MAX_SIZE_MB:10}MB
-      max-request-size: ${UPLOAD_MAX_SIZE_MB:10}MB
+      max-file-size: ${UPLOAD_MAX_SIZE_MB:100}MB
+      max-request-size: ${UPLOAD_MAX_SIZE_MB:100}MB
   data:
     redis:
       host: ${REDIS_HOST:localhost}

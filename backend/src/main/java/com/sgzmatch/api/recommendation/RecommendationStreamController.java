@@ -7,7 +7,6 @@ import com.sgzmatch.services.auth.UserAccountService;
 import com.sgzmatch.services.recommendation.RecommendationPersistenceService;
 import com.sgzmatch.services.recommendation.RecommendationService;
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.MediaType;
@@ -34,7 +33,8 @@ public class RecommendationStreamController {
     }
 
     @GetMapping(value = "/{id}/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter stream(@PathVariable Long id) {
+    public SseEmitter stream(@PathVariable Long id,
+                             @RequestParam(defaultValue = "false") boolean preferHighRedStars) {
         SseEmitter emitter = new SseEmitter(0L);
         TeamRecommendation recommendation = recommendationRepository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("recommendation not found"));
@@ -42,14 +42,16 @@ public class RecommendationStreamController {
         if (!recommendation.getUserId().equals(userId)) {
             throw new IllegalArgumentException("forbidden");
         }
-        new Thread(() -> pushStream(emitter, recommendation)).start();
+        new Thread(() -> pushStream(emitter, recommendation, userId, preferHighRedStars)).start();
         return emitter;
     }
 
-    private void pushStream(SseEmitter emitter, TeamRecommendation recommendation) {
+    private void pushStream(SseEmitter emitter,
+                            TeamRecommendation recommendation,
+                            Long userId,
+                            boolean preferHighRedStars) {
         try {
-            Map<String, Object> ctx = new HashMap<>();
-            ctx.put("scenarioType", recommendation.getScenarioType());
+            Map<String, Object> ctx = recommendationService.buildContext(userId, recommendation, preferHighRedStars);
             List<String> chunks = recommendationService.generateChunks(ctx);
             emitter.send(SseEmitter.event().name("meta").data("stream started"));
             StringBuilder summary = new StringBuilder();
