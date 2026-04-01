@@ -1,6 +1,6 @@
 <template>
   <div class="card" style="margin-top:16px;">
-    <h3>库管理</h3>
+    <h3>资产库管理</h3>
     <el-space>
       <el-input v-model="heroName" placeholder="新增武将" />
       <el-button @click="addHero">新增武将</el-button>

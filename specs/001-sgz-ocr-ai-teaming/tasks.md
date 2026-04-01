@@ -57,7 +57,7 @@
 
 - [X] T022 [US1] 实现截图上传接口（单张/多张、类别区分）于 backend/src/main/java/com/sgzmatch/api/upload/UploadController.java
 - [X] T023 [P] [US1] 实现图像预处理服务（裁剪/增强/二值化）于 backend/src/main/java/com/sgzmatch/services/recognition/ImagePreprocessService.java
-- [X] T024 [US1] 实现百度 OCR 集成适配器于 backend/src/main/java/com/sgzmatch/integration/baiduocr/BaiduOcrClient.java
+- [X] T024 [US1] 实现大模型 OCR 集成适配器于 backend/src/main/java/com/sgzmatch/integration/ocr/LlmVisionOcrClient.java
 - [X] T025 [US1] 实现识别任务创建与状态查询接口于 backend/src/main/java/com/sgzmatch/api/recognition/RecognitionController.java
 - [X] T026 [P] [US1] 实现 OCR 结果标准化（武将名、红度、战法）于 backend/src/main/java/com/sgzmatch/services/recognition/OcrNormalizeService.java
 - [X] T027 [US1] 实现武将库 CRUD 与去重合并策略于 backend/src/main/java/com/sgzmatch/api/roster/HeroRosterController.java

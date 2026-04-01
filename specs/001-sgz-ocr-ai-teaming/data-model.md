@@ -59,7 +59,7 @@
   - user_id (bigint, FK -> user_account.id, not null)
   - category (varchar(16), not null) # HERO/TACTIC
   - status (varchar(32), not null) # CREATED/RUNNING/PARTIAL_SUCCESS/SUCCESS/FAILED
-  - ocr_vendor (varchar(32), not null, default `BAIDU_OCR`)
+  - ocr_vendor (varchar(32), not null, default `LLM_OCR`)
   - total_count (int, not null)
   - success_count (int, not null, default 0)
   - failed_count (int, not null, default 0)

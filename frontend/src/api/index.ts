@@ -6,8 +6,8 @@ export const api = {
   uploadImages: (form: FormData) => http.post('/assets/upload', form),
   startRecognition: (payload: { category: 'HERO' | 'TACTIC'; screenshotIds: number[] }) =>
     http.post('/recognition/tasks', payload),
-  listHeroes: (keyword = '') => http.get('/roster/heroes', { params: { keyword } }),
-  listTactics: (keyword = '') => http.get('/roster/tactics', { params: { keyword } }),
+  listHeroes: (params: { keyword?: string; faction?: string } = {}) => http.get('/roster/heroes', { params }),
+  listTactics: (params: { keyword?: string; tacticType?: string } = {}) => http.get('/roster/tactics', { params }),
   upsertHeroes: (items: any[]) => http.put('/roster/heroes', { items }),
   upsertTactics: (items: any[]) => http.put('/roster/tactics', { items }),
   listScripts: () => http.get('/scripts'),

@@ -22,11 +22,16 @@ public class HeroRosterController {
     }
 
     @GetMapping
-    public ApiResponse<Map<String, Object>> list(@RequestParam(required = false) String keyword) {
+    public ApiResponse<Map<String, Object>> list(@RequestParam(required = false) String keyword,
+                                                 @RequestParam(required = false) String faction) {
         Long userId = userAccountService.getCurrentUserId(CurrentUser.username());
         List<HeroRecord> records = heroRecordRepository.findByUserId(userId);
         if (keyword != null && !keyword.isBlank()) {
             records = records.stream().filter(x -> x.getHeroName().contains(keyword)).toList();
+        }
+        if (faction != null && !faction.isBlank()) {
+            String normalizedFaction = normalizeFaction(faction);
+            records = records.stream().filter(x -> normalizedFaction.equals(normalizeFaction(x.getFaction()))).toList();
         }
         return ApiResponse.ok(Map.of("items", records));
     }
@@ -49,5 +54,22 @@ public class HeroRosterController {
             );
         }
         return ApiResponse.ok(Map.of("updated", items.size()));
+    }
+
+    private String normalizeFaction(String value) {
+        String text = value == null ? "" : value.trim();
+        if (text.contains("蜀")) {
+            return "蜀国";
+        }
+        if (text.contains("魏")) {
+            return "魏国";
+        }
+        if (text.contains("吴")) {
+            return "吴国";
+        }
+        if (text.contains("群")) {
+            return "群雄";
+        }
+        return text;
     }
 }

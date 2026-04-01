@@ -22,11 +22,15 @@ public class TacticRosterController {
     }
 
     @GetMapping
-    public ApiResponse<Map<String, Object>> list(@RequestParam(required = false) String keyword) {
+    public ApiResponse<Map<String, Object>> list(@RequestParam(required = false) String keyword,
+                                                 @RequestParam(required = false) String tacticType) {
         Long userId = userAccountService.getCurrentUserId(CurrentUser.username());
         List<TacticRecord> records = tacticRecordRepository.findByUserId(userId);
         if (keyword != null && !keyword.isBlank()) {
             records = records.stream().filter(x -> x.getTacticName().contains(keyword)).toList();
+        }
+        if (tacticType != null && !tacticType.isBlank()) {
+            records = records.stream().filter(x -> tacticType.equals(normalizeTacticType(x.getTacticType()))).toList();
         }
         return ApiResponse.ok(Map.of("items", records));
     }
@@ -43,10 +47,27 @@ public class TacticRosterController {
             tacticRecordRepository.upsertByUserAndTacticName(
                 userId,
                 tacticName,
-                String.valueOf(item.getOrDefault("tacticType", "普通")),
+                normalizeTacticType(String.valueOf(item.getOrDefault("tacticType", "主动"))),
                 1.0
             );
         }
         return ApiResponse.ok(Map.of("updated", items.size()));
+    }
+
+    private String normalizeTacticType(String value) {
+        String text = value == null ? "" : value.trim();
+        if (text.contains("指挥")) {
+            return "指挥";
+        }
+        if (text.contains("主动")) {
+            return "主动";
+        }
+        if (text.contains("被动")) {
+            return "被动";
+        }
+        if (text.contains("兵种")) {
+            return "兵种";
+        }
+        return "主动";
     }
 }

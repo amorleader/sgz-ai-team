@@ -2,7 +2,7 @@ package com.sgzmatch.api.recognition;
 
 import com.sgzmatch.api.common.ApiResponse;
 import com.sgzmatch.config.CurrentUser;
-import com.sgzmatch.integration.baiduocr.BaiduOcrClient;
+import com.sgzmatch.integration.ocr.LlmVisionOcrClient;
 import com.sgzmatch.models.entity.*;
 import com.sgzmatch.models.mapper.RosterMapper;
 import com.sgzmatch.models.repo.*;
@@ -22,7 +22,7 @@ public class RecognitionController {
     private final HeroRecordRepository heroRecordRepository;
     private final TacticRecordRepository tacticRecordRepository;
     private final UserAccountService userAccountService;
-    private final BaiduOcrClient baiduOcrClient;
+    private final LlmVisionOcrClient llmVisionOcrClient;
     private final OcrNormalizeService ocrNormalizeService;
     private final RosterMapper rosterMapper;
 
@@ -31,7 +31,7 @@ public class RecognitionController {
                                  HeroRecordRepository heroRecordRepository,
                                  TacticRecordRepository tacticRecordRepository,
                                  UserAccountService userAccountService,
-                                 BaiduOcrClient baiduOcrClient,
+                                 LlmVisionOcrClient llmVisionOcrClient,
                                  OcrNormalizeService ocrNormalizeService,
                                  RosterMapper rosterMapper) {
         this.recognitionTaskRepository = recognitionTaskRepository;
@@ -39,7 +39,7 @@ public class RecognitionController {
         this.heroRecordRepository = heroRecordRepository;
         this.tacticRecordRepository = tacticRecordRepository;
         this.userAccountService = userAccountService;
-        this.baiduOcrClient = baiduOcrClient;
+        this.llmVisionOcrClient = llmVisionOcrClient;
         this.ocrNormalizeService = ocrNormalizeService;
         this.rosterMapper = rosterMapper;
     }
@@ -69,11 +69,8 @@ public class RecognitionController {
                 ScreenshotAsset asset = screenshotAssetRepository.findById(screenshotId)
                     .orElseThrow(() -> new IllegalArgumentException("screenshot not found: " + screenshotId));
                 if ("HERO".equals(request.category())) {
-                    List<Map<String, Object>> rawBlocks = baiduOcrClient.recognizeHeroBlocks(asset.getStorageUrl());
+                    List<Map<String, Object>> rawBlocks = llmVisionOcrClient.recognizeHeroes(asset.getStorageUrl());
                     List<Map<String, Object>> normalizedBlocks = ocrNormalizeService.normalizeHeroBatch(rawBlocks);
-                    if (normalizedBlocks.isEmpty()) {
-                        throw new IllegalArgumentException("no valid hero block recognized");
-                    }
                     for (Map<String, Object> normalized : normalizedBlocks) {
                         HeroRecord hero = rosterMapper.toHero(userId, normalized);
                         heroRecordRepository.upsertByUserAndHeroName(
@@ -91,20 +88,24 @@ public class RecognitionController {
                         "normalizedPayload", normalizedBlocks
                     ));
                 } else {
-                    Map<String, Object> raw = baiduOcrClient.recognize(request.category(), asset.getStorageUrl());
-                    Map<String, Object> normalized = ocrNormalizeService.normalize(request.category(), raw);
-                    TacticRecord tactic = rosterMapper.toTactic(userId, normalized);
-                    tacticRecordRepository.upsertByUserAndTacticName(
-                        tactic.getUserId(),
-                        tactic.getTacticName(),
-                        tactic.getTacticType(),
-                        tactic.getConfidenceScore()
-                    );
+                    List<Map<String, Object>> rawTactics = llmVisionOcrClient.recognizeTactics(asset.getStorageUrl());
+                    List<Map<String, Object>> normalizedTactics = new ArrayList<>();
+                    for (Map<String, Object> raw : rawTactics) {
+                        Map<String, Object> normalized = ocrNormalizeService.normalize(request.category(), raw);
+                        TacticRecord tactic = rosterMapper.toTactic(userId, normalized);
+                        tacticRecordRepository.upsertByUserAndTacticName(
+                            tactic.getUserId(),
+                            tactic.getTacticName(),
+                            tactic.getTacticType(),
+                            tactic.getConfidenceScore()
+                        );
+                        normalizedTactics.add(normalized);
+                    }
                     items.add(Map.of(
                         "screenshotId", screenshotId,
                         "status", "SUCCESS",
-                        "confidenceScore", normalized.getOrDefault("confidence", 0.0),
-                        "normalizedPayload", normalized
+                        "recognizedCount", normalizedTactics.size(),
+                        "normalizedPayload", normalizedTactics
                     ));
                 }
                 success++;

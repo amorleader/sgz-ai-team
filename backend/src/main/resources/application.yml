@@ -44,11 +44,9 @@ app:
   rate-limit:
     per-minute: ${RATE_LIMIT_PER_MINUTE:60}
   ocr:
-    api-key: ${BAIDU_OCR_API_KEY:}
-    secret-key: ${BAIDU_OCR_SECRET_KEY:}
-    token-url: ${BAIDU_OCR_TOKEN_URL:https://aip.baidubce.com/oauth/2.0/token}
-    high-acc-url: ${BAIDU_OCR_HIGH_ACC_URL:https://aip.baidubce.com/rest/2.0/ocr/v1/general_high_acc}
-    general-basic-url: ${BAIDU_OCR_GENERAL_BASIC_URL:https://aip.baidubce.com/rest/2.0/ocr/v1/general_basic}
-    min-confidence: ${BAIDU_OCR_MIN_CONFIDENCE:0.85}
+    base-url: ${OCR_LLM_BASE_URL:https://yinli.one/v1/chat/completions}
+    api-key: ${OCR_LLM_API_KEY:sk-z0MT46tHbtm4JI7JrtNdCX6z5lgpezOfUQcYPiSpsetmpQiz}
+    model: ${OCR_LLM_MODEL:gpt-4.1-mini}
+    timeout-ms: ${OCR_LLM_TIMEOUT_MS:30000}
   upload:
     storage-dir: ${APP_UPLOAD_STORAGE_DIR:uploads}

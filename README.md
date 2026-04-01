@@ -5,7 +5,7 @@
 ## 技术栈
 - 后端: Spring Boot 3.x, Java 17, PostgreSQL, Redis
 - 前端: Vue 3, TypeScript, Element Plus, Vite
-- 第三方: 百度 OCR API, OpenAI GPT-4o mini
+- 第三方: 大模型 OCR API（兼容 Chat Completions 图片输入）, OpenAI GPT-4o mini
 - 部署: Docker, Docker Compose, Nginx
 
 ## 项目结构
@@ -42,13 +42,13 @@ pwsh deploy/scripts/start.ps1
   - 历史: `/api/v1/history/recommendations`
 
 ## 第三方 API 申请指南
-### 百度 OCR
-1. 注册百度智能云账号。
-2. 开通 OCR 服务并创建应用。
-3. 获取 `API Key` 和 `Secret Key`。
-4. 配置到 `.env`:
-   - `BAIDU_OCR_API_KEY`
-   - `BAIDU_OCR_SECRET_KEY`
+### OCR 大模型接口
+1. 准备支持图片 base64 输入的 Chat Completions 接口。
+2. 配置到 `.env`:
+   - `OCR_LLM_BASE_URL`
+   - `OCR_LLM_API_KEY`
+   - `OCR_LLM_MODEL`
+   - `OCR_LLM_TIMEOUT_MS`
 
 ### OpenAI
 1. 注册 OpenAI 账号并创建 API Key。

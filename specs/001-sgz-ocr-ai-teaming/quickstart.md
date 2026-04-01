@@ -4,7 +4,7 @@
 - Docker 24+
 - Docker Compose v2
 - (Optional local dev) Java 17, Node.js 20+, pnpm 9+
-- Baidu OCR credentials
+- OCR LLM credentials
 - OpenAI API key (for GPT-4o mini)
 
 ## 2. Environment Variables
@@ -24,8 +24,10 @@ FRONTEND_PORT=80
 JWT_SECRET=replace_with_strong_secret
 JWT_EXPIRE_SECONDS=86400
 
-BAIDU_OCR_API_KEY=your_baidu_key
-BAIDU_OCR_SECRET_KEY=your_baidu_secret
+OCR_LLM_BASE_URL=https://yinli.one/v1/chat/completions
+OCR_LLM_API_KEY=your_ocr_llm_key
+OCR_LLM_MODEL=gpt-4.1-mini
+OCR_LLM_TIMEOUT_MS=30000
 
 OPENAI_API_KEY=your_openai_key
 OPENAI_MODEL=gpt-4o-mini

@@ -8,7 +8,7 @@
   - Node.js backend: rejected because it violates explicit stack constraint.
 
 ## Decision 2: OCR integration and recognition pipeline
-- Decision: Build a two-step OCR pipeline: image pre-processing (crop, enhancement, binarization) then Baidu OCR call; persist both raw OCR and normalized domain records.
+- Decision: Build a direct OCR pipeline: backend converts screenshot to base64 and calls LLM vision API; persist raw and normalized domain records.
 - Rationale: Game screenshots vary by device and quality. Pre-processing improves extraction stability and provides traceability for failed recognition.
 - Alternatives considered:
   - Direct OCR without pre-processing: rejected due to lower robustness on noisy screenshots.
@@ -61,7 +61,7 @@
   - Manual VM process deployment: rejected due to reproducibility gaps.
 
 ## Decision 10: Open questions resolution
-- Decision: No unresolved clarifications remain for planning. Assumptions are fixed for v1: web-only responsive client, Baidu OCR + GPT-4o mini available, season scripts maintained by admin panel/API.
+- Decision: No unresolved clarifications remain for planning. Assumptions are fixed for v1: web-only responsive client, LLM OCR API + GPT-4o mini available, season scripts maintained by admin panel/API.
 - Rationale: Enables immediate progression to design and implementation planning.
 - Alternatives considered:
   - Pause for additional clarification: rejected because current requirements are sufficient for complete design artifacts.

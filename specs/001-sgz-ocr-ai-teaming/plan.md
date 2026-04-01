@@ -18,7 +18,7 @@
 -->
 
 **Language/Version**: Java 17 (backend), TypeScript 5.x (frontend)  
-**Primary Dependencies**: Spring Boot 3.x, Spring Security, Spring Validation, Spring Data JPA, Redis, Baidu OCR SDK/HTTP API, OpenAI API (gpt-4o-mini), Vue 3, Vite, Element Plus, Pinia, Vue Router, Axios  
+**Primary Dependencies**: Spring Boot 3.x, Spring Security, Spring Validation, Spring Data JPA, Redis, LLM OCR Chat Completions API, OpenAI API (gpt-4o-mini), Vue 3, Vite, Element Plus, Pinia, Vue Router, Axios  
 **Storage**: PostgreSQL 16 (business data), Redis 7 (rate limit/session/cache), object storage or local volume for screenshot assets  
 **Testing**: JUnit 5 + Mockito + Spring Boot Test + Testcontainers (backend), Vitest + Vue Test Utils + Playwright (frontend/e2e), OpenAPI contract linting  
 **Target Platform**: Linux x86_64 servers, Docker runtime, Nginx reverse proxy  
@@ -51,7 +51,7 @@
 - ECharts (optional): power/counter visual summaries
 
 ### External Services
-- Baidu OCR API: screenshot text extraction
+- LLM OCR Chat Completions API: screenshot text extraction
 - OpenAI GPT-4o mini: recommendation generation
 
 ### Infrastructure
@@ -121,7 +121,7 @@ backend/
 │   │   └── admin/
 │   ├── security/
 │   ├── integration/
-│   │   ├── baiduocr/
+│   │   ├── ocr/
 │   │   └── openai/
 │   └── config/
 ├── resources/
