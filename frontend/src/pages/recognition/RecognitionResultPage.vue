@@ -32,6 +32,37 @@
                 </template>
               </el-table-column>
               <el-table-column prop="faction" label="阵营" />
+              <el-table-column label="兵种适性" min-width="110">
+                <template #default="scope">
+                  <span v-if="scope.row.armsAdapt">
+                    <el-tag
+                      v-for="(grade, arm) in scope.row.armsAdapt"
+                      :key="arm"
+                      size="small"
+                      :type="grade === 'S' ? 'danger' : grade === 'A' ? 'warning' : 'info'"
+                      style="margin:1px"
+                    >{{ arm }}{{ grade }}</el-tag>
+                  </span>
+                  <span v-else class="text-muted">—</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="自带战法" min-width="120">
+                <template #default="scope">
+                  <span v-if="scope.row.uniqueTactic">
+                    {{ scope.row.uniqueTactic }}
+                    <el-tag size="small" type="success" style="margin-left:4px">{{ scope.row.uniqueTacticType }}</el-tag>
+                  </span>
+                  <span v-else class="text-muted">—</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="缘分" min-width="100">
+                <template #default="scope">
+                  <el-tooltip v-if="scope.row.fateGroup" :content="scope.row.fateMembers" placement="top">
+                    <el-tag size="small">{{ scope.row.fateGroup }}</el-tag>
+                  </el-tooltip>
+                  <span v-else class="text-muted">—</span>
+                </template>
+              </el-table-column>
               <el-table-column label="操作" width="90">
                 <template #default="scope">
                   <el-button type="danger" text @click="deleteHero(scope.row.id)">删除</el-button>

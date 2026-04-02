@@ -2,11 +2,14 @@ package com.sgzmatch.api.roster;
 
 import com.sgzmatch.api.common.ApiResponse;
 import com.sgzmatch.config.CurrentUser;
+import com.sgzmatch.models.entity.HeroBase;
 import com.sgzmatch.models.entity.HeroRecord;
+import com.sgzmatch.models.repo.HeroBaseRepository;
 import com.sgzmatch.models.repo.HeroRecordRepository;
 import com.sgzmatch.services.auth.UserAccountService;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,10 +18,13 @@ public class HeroRosterController {
 
     private final HeroRecordRepository heroRecordRepository;
     private final UserAccountService userAccountService;
+    private final HeroBaseRepository heroBaseRepository;
 
-    public HeroRosterController(HeroRecordRepository heroRecordRepository, UserAccountService userAccountService) {
+    public HeroRosterController(HeroRecordRepository heroRecordRepository, UserAccountService userAccountService,
+                                HeroBaseRepository heroBaseRepository) {
         this.heroRecordRepository = heroRecordRepository;
         this.userAccountService = userAccountService;
+        this.heroBaseRepository = heroBaseRepository;
     }
 
     @GetMapping
@@ -33,7 +39,29 @@ public class HeroRosterController {
             String normalizedFaction = normalizeFaction(faction);
             records = records.stream().filter(x -> normalizedFaction.equals(normalizeFaction(x.getFaction()))).toList();
         }
-        return ApiResponse.ok(Map.of("items", records));
+        List<String> names = records.stream().map(HeroRecord::getHeroName).toList();
+        Map<String, HeroBase> baseMap = heroBaseRepository.findByNameIn(names).stream()
+                .collect(Collectors.toMap(HeroBase::getName, b -> b));
+        List<Map<String, Object>> enriched = records.stream().map(r -> {
+            Map<String, Object> item = new java.util.LinkedHashMap<>();
+            item.put("id", r.getId());
+            item.put("heroName", r.getHeroName());
+            item.put("faction", r.getFaction());
+            item.put("redStarLevel", r.getRedStarLevel());
+            HeroBase base = baseMap.get(r.getHeroName());
+            if (base != null) {
+                item.put("camp", base.getCamp());
+                item.put("armsType", base.getArmsType());
+                item.put("armsAdapt", base.getArmsAdapt());
+                item.put("uniqueTactic", base.getUniqueTactic());
+                item.put("uniqueTacticType", base.getUniqueTacticType());
+                item.put("fateGroup", base.getFateGroup());
+                item.put("fateMembers", base.getFateMembers());
+                item.put("position", base.getPosition());
+            }
+            return item;
+        }).toList();
+        return ApiResponse.ok(Map.of("items", enriched));
     }
 
     @PutMapping
